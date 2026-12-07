@@ -24,6 +24,7 @@ import org.apache.paimon.types.DataTypes;
 import org.apache.paimon.types.IntType;
 import org.apache.paimon.types.VarCharType;
 
+import org.apache.hadoop.hive.serde2.objectinspector.primitive.PrimitiveObjectInspectorUtils;
 import org.apache.hadoop.hive.serde2.typeinfo.TypeInfo;
 import org.junit.jupiter.api.Test;
 
@@ -102,6 +103,11 @@ public class HiveTypeUtilsTest {
 
         TypeInfo timestampWithLocalZoneTypeInfo =
                 HiveTypeUtils.toTypeInfo(DataTypes.TIMESTAMP_WITH_LOCAL_TIME_ZONE());
-        assertThat(timestampWithLocalZoneTypeInfo.getTypeName()).isEqualTo("timestamp");
+        String localTimestamp = "timestamp with local time zone";
+        String expectedHiveType =
+                PrimitiveObjectInspectorUtils.getTypeEntryFromTypeName(localTimestamp) == null
+                        ? "timestamp"
+                        : localTimestamp;
+        assertThat(timestampWithLocalZoneTypeInfo.getTypeName()).isEqualTo(expectedHiveType);
     }
 }
