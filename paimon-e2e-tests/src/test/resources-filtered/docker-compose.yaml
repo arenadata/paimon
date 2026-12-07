@@ -26,7 +26,7 @@ services:
 
   jobmanager:
     user: root
-    image: apache/flink:${test.flink.version}-${test.java.version}
+    image: apache/flink:${test.flink.image.version}-${test.java.version}
     volumes:
       - testdata:/test-data
       - /tmp/paimon-e2e-tests-jars:/jars
@@ -51,7 +51,7 @@ services:
 
   taskmanager:
     user: root
-    image: apache/flink:${test.flink.version}-${test.java.version}
+    image: apache/flink:${test.flink.image.version}-${test.java.version}
     volumes:
       - testdata:/test-data
       - /tmp/paimon-e2e-tests-jars:/jars
