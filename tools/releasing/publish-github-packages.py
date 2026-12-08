@@ -184,6 +184,7 @@ def run_stage(java, profiles, modules, settings, stage_dir, local_repo):
     # Every artifact goes to the temporary file repository, never the upstream distributionManagement.
     cmd += ["clean", "install", DEPLOY.rsplit(":", 1)[0] + ":deploy"]
     log = stage_dir / "maven.log"
+    operation = "reactor build"
     print(f"JDK {java}: {profiles}: {', '.join(modules) or 'full reactor'}", flush=True)
     with log.open("w") as out:
         result = subprocess.run(cmd, env=env, stdout=out, stderr=subprocess.STDOUT)
@@ -192,6 +193,7 @@ def run_stage(java, profiles, modules, settings, stage_dir, local_repo):
             # Materialize its Spark 4 / Scala 2.13 POM with Maven's effective release profile.
             flat = "target/github-packages-consumer.pom"
             helper = "paimon-spark-ut_2.13"
+            operation = "Spark 4 POM flatten"
             result = subprocess.run(maven(settings) + ["-P" + profiles, "-pl", ":" + helper,
                                     "org.codehaus.mojo:flatten-maven-plugin:1.6.0:flatten",
                                     "-Dflatten.mode=ossrh", "-DupdatePomFile=false", "-DflattenedPomFilename=" + flat],
@@ -200,8 +202,8 @@ def run_stage(java, profiles, modules, settings, stage_dir, local_repo):
                 dest, = local_repo.glob("org/apache/paimon/" + helper + "/*/*.pom")
                 shutil.copyfile(Path("paimon-spark/paimon-spark-ut") / flat, dest)
     if result.returncode:
-        print("\n".join(log.read_text(errors="replace").splitlines()[-30:]), file=sys.stderr)
-        raise ValueError(f"Maven failed, see {log}")
+        raise ValueError(f"Maven stage {stage_dir.name} ({operation}, JDK {java}, {profiles}) "
+                         f"failed with exit code {result.returncode}. Log: {log}")
 
 
 def prepare(args):
