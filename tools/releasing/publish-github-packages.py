@@ -159,6 +159,60 @@ def release_artifacts():
     return sorted(found)
 
 
+def write_maven_failure_summary(summary, log, failure):
+    # The summary is visible to repository readers. Extract Maven fields, never raw plugin output.
+    name = r"[A-Za-z0-9_][A-Za-z0-9_.-]*"
+    goal = module = None
+    reported_failure = False
+    details = []
+    reasons = (
+        "Non-parseable POM", "Malformed POM", "Non-resolvable parent POM", "Non-resolvable import POM",
+        "Could not find artifact", "Could not transfer artifact", "Could not resolve dependencies", "Could not collect dependencies",
+        "Could not find or load main class", "UnsupportedClassVersionError", "Unsupported class file major version",
+        "invalid target release", "cannot find symbol", "Compilation failure", "Dependency convergence error",
+        "There are test failures", "Connection reset", "Connection timed out", "PKIX path building failed",
+        "No space left on device", "OutOfMemoryError",
+    )
+    with log.open(encoding="utf-8", errors="replace") as stream:
+        for raw in stream:
+            line = re.sub(r"\x1b\[[0-9;]*m", "", raw).strip()
+            running = re.match(rf"\[INFO\] --- ({name}(?::{name})+) .*? @ ({name}) ---", line)
+            if running and not reported_failure:
+                goal, module = running.groups()
+            if not line.startswith(("[ERROR]", "[FATAL]")):
+                continue
+            failed = re.search(rf"Failed to execute goal(?: ({name}(?::{name})+)(?: \([^)]*\))?)? on project ({name})\s*:", line)
+            if failed:
+                goal, module = failed.groups()
+                reported_failure = True
+            folded = line.casefold()
+            for reason in reasons:
+                if reason.casefold() in folded and reason not in details:
+                    details.append(reason)
+            for pattern, label in (
+                (r"(?i)(?:status code|HTTP(?:/\d\.\d)?(?: status)?)\s*[:=]?\s*([45]\d\d)\b", "HTTP"),
+                (rf"from/to ({name}) \(https?://", "Repository"),
+                (rf"(?:find artifact|transfer artifact|artifact descriptor for|dependency:)\s+({name}(?::{name}){{2,5}})", "Artifact"),
+                (r"\[Help \d+\] https?://cwiki\.apache\.org/confluence/display/MAVEN/([A-Za-z]+Exception)\b", "Maven error"),
+                (r"(?:^|/)([\w.$-]+\.(?:java|scala|kt):\[\d+,\s*\d+\])", "Source"),
+            ):
+                match = re.search(pattern, line)
+                if match:
+                    detail = f"{label}: {match[1]}"
+                    if detail not in details and len(details) < 25:
+                        details.append(detail)
+    with Path(summary).open("a", encoding="utf-8") as out:
+        out.write(f"### Maven build failure\n\n    {failure}\n")
+        if module:
+            label = "Module" if reported_failure else "Last active module"
+            out.write(f"    {label}: {module}\n")
+        if goal:
+            label = "Goal" if reported_failure else "Last active goal"
+            out.write(f"    {label}: {goal}\n")
+        for detail in details or ["No recognized Maven error in the log."]:
+            out.write(f"    {detail}\n")
+
+
 def run_stage(java, profiles, modules, settings, stage_dir, local_repo):
     home = os.environ.get(f"JAVA_HOME_{java}_X64")
     require(home, f"Set JAVA_HOME_{java}_X64 to a JDK {java} installation")
@@ -202,8 +256,15 @@ def run_stage(java, profiles, modules, settings, stage_dir, local_repo):
                 dest, = local_repo.glob("org/apache/paimon/" + helper + "/*/*.pom")
                 shutil.copyfile(Path("paimon-spark/paimon-spark-ut") / flat, dest)
     if result.returncode:
-        raise ValueError(f"Maven stage {stage_dir.name} ({operation}, JDK {java}, {profiles}) "
-                         f"failed with exit code {result.returncode}. Log: {log}")
+        failure = (f"Maven stage {stage_dir.name} ({operation}, JDK {java}, {profiles}) "
+                   f"failed with exit code {result.returncode}.")
+        summary = os.environ.get("GITHUB_STEP_SUMMARY")
+        if summary:
+            try:
+                write_maven_failure_summary(summary, log, failure)
+            except OSError:
+                print("Could not write the GitHub job summary.", file=sys.stderr)
+        raise ValueError(f"{failure} Log: {log}")
 
 
 def prepare(args):
