@@ -22,9 +22,11 @@ on:
   push:
     paths:
       - 'paimon-vector/**'
+      - '.github/workflows/utcase-vector-index.yml'
   pull_request:
     paths:
       - 'paimon-vector/**'
+      - '.github/workflows/utcase-vector-index.yml'
 
 env:
   # Native JNI tests crash on JDK 17 (double-free in libpaimon_vindex_jni).
@@ -64,9 +66,12 @@ jobs:
 
       - name: Clone and build paimon-vector-index native library
         run: |
-          git clone --depth 1 https://github.com/apache/paimon-vector-index.git /tmp/paimon-vector-index
+          git init -q /tmp/paimon-vector-index
           cd /tmp/paimon-vector-index
-          cargo build --release -p paimon-vindex-jni
+          # v0.1.0 matches the JNI signatures in paimon-vector-jni.
+          git fetch --depth 1 https://github.com/apache/paimon-vector-index.git d9296e03616c719deba3cc4b6246076132e018e4
+          git checkout --detach FETCH_HEAD
+          cargo build --locked --release -p paimon-vindex-jni
 
       - name: Copy native library to resources
         run: |

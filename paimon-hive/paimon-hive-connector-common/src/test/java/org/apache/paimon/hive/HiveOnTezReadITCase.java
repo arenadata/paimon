@@ -36,6 +36,7 @@ public class HiveOnTezReadITCase extends HiveReadITCaseBase {
     protected void setHiveExecutionEngine() {
         hiveShell.execute("SET hive.execution.engine=tez");
         hiveShell.execute("SET tez.local.mode=true");
+        hiveShell.execute("SET hive.tez.container.size=1024");
         hiveShell.execute("SET hive.jar.directory=" + folder.getRoot().getAbsolutePath());
         hiveShell.execute("SET tez.staging-dir=" + folder.getRoot().getAbsolutePath());
         // JVM will crash if we do not set this and include paimon-flink-common as dependency

@@ -22,6 +22,7 @@ import org.apache.paimon.data.GenericRow;
 
 import org.apache.hadoop.hive.serde2.objectinspector.ObjectInspector;
 import org.apache.hadoop.hive.serde2.objectinspector.StructField;
+import org.apache.hadoop.hive.serde2.objectinspector.primitive.PrimitiveObjectInspectorUtils;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
@@ -80,6 +81,11 @@ public class PaimonInternalRowObjectInspectorTest {
     public void testGetTypeName() {
         PaimonInternalRowObjectInspector oi =
                 new PaimonInternalRowObjectInspector(FIELD_NAMES, LOGICAL_TYPES, FIELD_COMMENTS);
+        String localTimestamp = "timestamp with local time zone";
+        String expectedLocalTimestamp =
+                PrimitiveObjectInspectorUtils.getTypeEntryFromTypeName(localTimestamp) == null
+                        ? "timestamp"
+                        : localTimestamp;
         String expected =
                 "struct<"
                         + String.join(
@@ -101,7 +107,7 @@ public class PaimonInternalRowObjectInspectorTest {
                                         "f_date:date",
                                         "f_time:string",
                                         "f_timestamp:timestamp",
-                                        "f_timestamp_ltz:timestamp",
+                                        "f_timestamp_ltz:" + expectedLocalTimestamp,
                                         "f_list_long:array<bigint>",
                                         "f_map_string_int:map<string,int>"))
                         + ">";

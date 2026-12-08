@@ -25,7 +25,7 @@ under the License.
     <parent>
         <artifactId>paimon-parent</artifactId>
         <groupId>org.apache.paimon</groupId>
-        <version>1.5-SNAPSHOT</version>
+        <version>2.0.0.2-4.5.0-0</version>
     </parent>
 
     <artifactId>paimon-iceberg</artifactId>
@@ -34,9 +34,10 @@ under the License.
     <properties>
         <target.java.version>11</target.java.version>
         <iceberg.version>1.8.1</iceberg.version>
+        <test.jetty.version>11.0.24</test.jetty.version>
         <flink.version>${paimon-flink-common.flink.version}</flink.version>
         <iceberg.flink.version>1.19</iceberg.flink.version>
-        <hive.version>2.3.10</hive.version>
+        <hive.version>2.3.10.4-4.5.0-1</hive.version>
         <iceberg.flink.dropwizard.version>1.19.0</iceberg.flink.dropwizard.version>
     </properties>
 
@@ -275,14 +276,21 @@ under the License.
         <dependency>
             <groupId>org.eclipse.jetty</groupId>
             <artifactId>jetty-server</artifactId>
-            <version>11.0.24</version>
+            <version>${test.jetty.version}</version>
             <scope>test</scope>
         </dependency>
 
         <dependency>
             <groupId>org.eclipse.jetty</groupId>
             <artifactId>jetty-servlet</artifactId>
-            <version>11.0.24</version>
+            <version>${test.jetty.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.eclipse.jetty</groupId>
+            <artifactId>jetty-util</artifactId>
+            <version>${test.jetty.version}</version>
             <scope>test</scope>
         </dependency>
 
