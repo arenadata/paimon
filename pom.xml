@@ -87,7 +87,7 @@ under the License.
         <paimon.shade.caffeine.version>2.9.3</paimon.shade.caffeine.version>
         <paimon.shade.netty.version>4.1.100.Final</paimon.shade.netty.version>
         <antlr4.version>4.9.3</antlr4.version>
-        <hadoop.version>3.4.3.3-4.5.0-1</hadoop.version>
+        <hadoop.version>3.4.3.3-4.5.0-2</hadoop.version>
         <scala.binary.version>2.12</scala.binary.version>
         <!-- TODO: Update default Flink to 2.x after Paimon updates default Java to 11 -->
         <paimon-flinkx-common>paimon-flink1-common</paimon-flinkx-common>
@@ -515,7 +515,7 @@ under the License.
                 <scala.binary.version>2.13</scala.binary.version>
                 <scala.version>${scala213.version}</scala.version>
                 <!-- ADH Spark 3.5 is published only as _2.13 / Java 17. -->
-                <paimon-spark-common.spark.version>3.5.4.6-4.5.0-1</paimon-spark-common.spark.version>
+                <paimon-spark-common.spark.version>3.5.4.6-4.5.0-2</paimon-spark-common.spark.version>
             </properties>
             <activation>
                 <property>
