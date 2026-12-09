@@ -15,11 +15,11 @@ This project bundles the following dependencies under the Apache Software Licens
 - com.fasterxml.jackson.dataformat:jackson-dataformat-cbor:2.12.6
 - commons-codec:commons-codec:1.15
 - joda-time:joda-time:2.8.1
-- org.apache.hadoop:hadoop-aws:3.4.2
+- org.apache.hadoop:hadoop-aws:3.4.3.3-4.5.0-2
 - org.apache.httpcomponents:httpclient:4.5.13
 - org.apache.httpcomponents:httpcore:4.4.13
 - org.wildfly.openssl:wildfly-openssl:1.0.7.Final
-- software.amazon.awssdk:bundle:2.29.52
+- software.amazon.awssdk:bundle:2.54.12
 - software.amazon.ion:ion-java:1.0.2
 
 This project bundles the following dependencies under the CDDL 1.1 license.
